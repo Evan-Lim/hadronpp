@@ -1,0 +1,6 @@
+{
+  "name": "Kinetic",
+  "description": "A tactile 2D physics-based task workspace powered by Matter.js, Material Design 3 surfaces, procedural audio, and persistent PostgreSQL storage.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
