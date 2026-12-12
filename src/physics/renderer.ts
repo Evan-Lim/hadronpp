@@ -4,213 +4,186 @@ import {
   GRID_SIZE,
   MATERIAL_SPECS,
   formatWeightDuration,
-  generateCrackPaths,
   type Vector2,
 } from './math.ts';
 
 interface MaterialPalette {
-  /** Darker, rich, high-focus active (incomplete) task fill */
+  /** Clean light tonal fill for active (incomplete) task boxes */
   fill: string;
   fillHover: string;
   stroke: string;
-  /** Lighter, low-focus completed shard fill */
+  /** Softer, lower-focus fill for completed shards */
   completedFill: string;
   completedStroke: string;
   accent: string;
   text: string;
   mutedText: string;
-  crackDark: string;
-  crackLight: string;
   shadow: string;
   plateBg: string;
 }
 
 function getMaterialPalette(material: TaskMaterial, isDark: boolean): MaterialPalette {
   switch (material) {
-    case 'steel': // Academic · p⁺ Proton
+    case 'steel': // Academic · p⁺ Proton (Soft Blue)
       return isDark
         ? {
-            fill: '#172A46',
-            fillHover: '#1D3559',
-            stroke: 'rgba(138, 180, 248, 0.48)',
-            completedFill: '#243040',
-            completedStroke: 'rgba(138, 180, 248, 0.2)',
+            fill: '#C7DDFC',
+            fillHover: '#D6E7FE',
+            stroke: 'rgba(66, 133, 244, 0.55)',
+            completedFill: '#9BBBF0',
+            completedStroke: 'rgba(138, 180, 248, 0.35)',
             accent: '#4285F4',
-            text: '#FFFFFF',
-            mutedText: '#AECBFA',
-            crackDark: 'rgba(4, 9, 18, 0.78)',
-            crackLight: 'rgba(174, 203, 250, 0.28)',
-            shadow: 'rgba(0, 0, 0, 0.48)',
-            plateBg: 'rgba(23, 42, 70, 0.94)',
+            text: '#0F294A',
+            mutedText: '#2A4B76',
+            shadow: 'rgba(0, 0, 0, 0.42)',
+            plateBg: 'rgba(199, 221, 252, 0.96)',
           }
         : {
-            fill: '#173A6E',
-            fillHover: '#1D4785',
-            stroke: 'rgba(16, 42, 82, 0.45)',
-            completedFill: '#DCE8FA',
-            completedStroke: 'rgba(66, 133, 244, 0.26)',
+            fill: '#DBEAFE',
+            fillHover: '#CEE2FD',
+            stroke: '#93B8F8',
+            completedFill: '#EFF6FF',
+            completedStroke: 'rgba(147, 184, 248, 0.5)',
             accent: '#4285F4',
-            text: '#FFFFFF',
-            mutedText: '#D2E3FC',
-            crackDark: 'rgba(6, 18, 38, 0.68)',
-            crackLight: 'rgba(210, 227, 252, 0.34)',
-            shadow: 'rgba(23, 58, 110, 0.24)',
-            plateBg: 'rgba(23, 58, 110, 0.95)',
+            text: '#0F294A',
+            mutedText: '#2D4F7C',
+            shadow: 'rgba(26, 115, 232, 0.12)',
+            plateBg: 'rgba(219, 234, 254, 0.96)',
           };
 
-    case 'terracotta': // Competitions · Δ⁺⁺ Delta
+    case 'terracotta': // Competitions · Δ⁺⁺ Delta (Soft Rose)
       return isDark
         ? {
-            fill: '#5E1A17',
-            fillHover: '#70201C',
-            stroke: 'rgba(242, 139, 130, 0.48)',
-            completedFill: '#3B2827',
-            completedStroke: 'rgba(242, 139, 130, 0.2)',
+            fill: '#FAD2CF',
+            fillHover: '#FCE0DE',
+            stroke: 'rgba(234, 67, 53, 0.5)',
+            completedFill: '#E3ABA7',
+            completedStroke: 'rgba(242, 139, 130, 0.35)',
             accent: '#EA4335',
-            text: '#FFFFFF',
-            mutedText: '#FAD2CF',
-            crackDark: 'rgba(28, 6, 5, 0.75)',
-            crackLight: 'rgba(250, 210, 207, 0.28)',
-            shadow: 'rgba(0, 0, 0, 0.46)',
-            plateBg: 'rgba(94, 26, 23, 0.94)',
+            text: '#5C1414',
+            mutedText: '#872927',
+            shadow: 'rgba(0, 0, 0, 0.42)',
+            plateBg: 'rgba(250, 210, 207, 0.96)',
           }
         : {
-            fill: '#A51D17',
-            fillHover: '#BD241D',
-            stroke: 'rgba(95, 16, 12, 0.42)',
-            completedFill: '#FADEDB',
-            completedStroke: 'rgba(234, 67, 53, 0.24)',
+            fill: '#FEE2E2',
+            fillHover: '#FDD5D5',
+            stroke: '#F5A3A0',
+            completedFill: '#FEF2F2',
+            completedStroke: 'rgba(245, 163, 160, 0.5)',
             accent: '#EA4335',
-            text: '#FFFFFF',
-            mutedText: '#FAD2CF',
-            crackDark: 'rgba(54, 8, 6, 0.66)',
-            crackLight: 'rgba(252, 232, 230, 0.36)',
-            shadow: 'rgba(165, 29, 23, 0.22)',
-            plateBg: 'rgba(165, 29, 23, 0.95)',
+            text: '#5C1414',
+            mutedText: '#8C2D2B',
+            shadow: 'rgba(217, 48, 37, 0.11)',
+            plateBg: 'rgba(254, 226, 226, 0.96)',
           };
 
-    case 'wood': // Personal · n⁰ Neutron
+    case 'wood': // Personal · n⁰ Neutron (Soft Butter Amber)
       return isDark
         ? {
-            fill: '#5A3E0A',
-            fillHover: '#6D4C0E',
-            stroke: 'rgba(253, 214, 99, 0.46)',
-            completedFill: '#383022',
-            completedStroke: 'rgba(251, 188, 4, 0.2)',
+            fill: '#FCE9B0',
+            fillHover: '#FDF0C6',
+            stroke: 'rgba(249, 171, 0, 0.55)',
+            completedFill: '#DFC989',
+            completedStroke: 'rgba(251, 188, 4, 0.35)',
             accent: '#FBBC04',
-            text: '#FFFFFF',
-            mutedText: '#FEEFC3',
-            crackDark: 'rgba(26, 16, 2, 0.74)',
-            crackLight: 'rgba(254, 239, 195, 0.3)',
-            shadow: 'rgba(0, 0, 0, 0.44)',
-            plateBg: 'rgba(90, 62, 10, 0.94)',
+            text: '#4D2F04',
+            mutedText: '#754C10',
+            shadow: 'rgba(0, 0, 0, 0.42)',
+            plateBg: 'rgba(252, 233, 176, 0.96)',
           }
         : {
-            fill: '#9C5C00',
-            fillHover: '#B06900',
-            stroke: 'rgba(92, 54, 0, 0.42)',
-            completedFill: '#FEF2CC',
-            completedStroke: 'rgba(249, 171, 0, 0.26)',
+            fill: '#FEF3C7',
+            fillHover: '#FDE9A6',
+            stroke: '#F0C664',
+            completedFill: '#FFFBEB',
+            completedStroke: 'rgba(240, 198, 100, 0.52)',
             accent: '#F9AB00',
-            text: '#FFFFFF',
-            mutedText: '#FEEFC3',
-            crackDark: 'rgba(56, 32, 0, 0.65)',
-            crackLight: 'rgba(254, 247, 224, 0.36)',
-            shadow: 'rgba(156, 92, 0, 0.2)',
-            plateBg: 'rgba(156, 92, 0, 0.95)',
+            text: '#4D2F04',
+            mutedText: '#7A5112',
+            shadow: 'rgba(227, 116, 0, 0.11)',
+            plateBg: 'rgba(254, 243, 199, 0.96)',
           };
 
-    case 'ceramic': // Projects · Λ⁰ Lambda
+    case 'ceramic': // Projects · Λ⁰ Lambda (Soft Mint Green)
       return isDark
         ? {
-            fill: '#134725',
-            fillHover: '#19572E',
-            stroke: 'rgba(129, 201, 149, 0.46)',
-            completedFill: '#233329',
-            completedStroke: 'rgba(129, 201, 149, 0.2)',
+            fill: '#C6EED3',
+            fillHover: '#D6F4E0',
+            stroke: 'rgba(52, 168, 83, 0.52)',
+            completedFill: '#9CCBA9',
+            completedStroke: 'rgba(129, 201, 149, 0.35)',
             accent: '#34A853',
-            text: '#FFFFFF',
-            mutedText: '#CEEAD6',
-            crackDark: 'rgba(5, 22, 10, 0.75)',
-            crackLight: 'rgba(206, 234, 214, 0.28)',
-            shadow: 'rgba(0, 0, 0, 0.45)',
-            plateBg: 'rgba(19, 71, 37, 0.94)',
+            text: '#0E3E20',
+            mutedText: '#245E39',
+            shadow: 'rgba(0, 0, 0, 0.42)',
+            plateBg: 'rgba(198, 238, 211, 0.96)',
           }
         : {
-            fill: '#13602D',
-            fillHover: '#177035',
-            stroke: 'rgba(10, 56, 26, 0.42)',
-            completedFill: '#DDF2E3',
-            completedStroke: 'rgba(52, 168, 83, 0.25)',
+            fill: '#DCFCE7',
+            fillHover: '#CBF7DA',
+            stroke: '#86D6A2',
+            completedFill: '#F0FDF4',
+            completedStroke: 'rgba(134, 214, 162, 0.5)',
             accent: '#34A853',
-            text: '#FFFFFF',
-            mutedText: '#CEEAD6',
-            crackDark: 'rgba(6, 36, 16, 0.65)',
-            crackLight: 'rgba(230, 244, 234, 0.36)',
-            shadow: 'rgba(19, 96, 45, 0.22)',
-            plateBg: 'rgba(19, 96, 45, 0.95)',
+            text: '#0E3E20',
+            mutedText: '#26633D',
+            shadow: 'rgba(19, 115, 51, 0.11)',
+            plateBg: 'rgba(220, 252, 231, 0.96)',
           };
 
-    case 'glass': // Admin · Σ⁺ Sigma
+    case 'glass': // Admin · Σ⁺ Sigma (Soft Periwinkle Indigo)
       return isDark
         ? {
-            fill: '#163D6E',
-            fillHover: '#1C4B87',
-            stroke: 'rgba(138, 180, 248, 0.5)',
-            completedFill: '#222F42',
-            completedStroke: 'rgba(138, 180, 248, 0.2)',
+            fill: '#D3DCFD',
+            fillHover: '#E0E7FE',
+            stroke: 'rgba(129, 140, 248, 0.55)',
+            completedFill: '#A7B4E6',
+            completedStroke: 'rgba(165, 180, 252, 0.35)',
             accent: '#4285F4',
-            text: '#FFFFFF',
-            mutedText: '#D2E3FC',
-            crackDark: 'rgba(6, 20, 44, 0.72)',
-            crackLight: 'rgba(232, 240, 254, 0.36)',
-            shadow: 'rgba(0, 0, 0, 0.44)',
-            plateBg: 'rgba(22, 61, 110, 0.94)',
+            text: '#1E1B5E',
+            mutedText: '#3A3E8A',
+            shadow: 'rgba(0, 0, 0, 0.42)',
+            plateBg: 'rgba(211, 220, 253, 0.96)',
           }
         : {
-            fill: '#195BB5',
-            fillHover: '#1D67CC',
-            stroke: 'rgba(16, 56, 115, 0.42)',
-            completedFill: '#E1ECFE',
-            completedStroke: 'rgba(66, 133, 244, 0.24)',
+            fill: '#E0E7FF',
+            fillHover: '#D2DCFE',
+            stroke: '#A5B4FC',
+            completedFill: '#EEF2FF',
+            completedStroke: 'rgba(165, 180, 252, 0.5)',
             accent: '#4285F4',
-            text: '#FFFFFF',
-            mutedText: '#D2E3FC',
-            crackDark: 'rgba(8, 32, 74, 0.62)',
-            crackLight: 'rgba(232, 240, 254, 0.42)',
-            shadow: 'rgba(25, 91, 181, 0.22)',
-            plateBg: 'rgba(25, 91, 181, 0.95)',
+            text: '#1E1B5E',
+            mutedText: '#3B3F8C',
+            shadow: 'rgba(63, 81, 181, 0.11)',
+            plateBg: 'rgba(224, 231, 255, 0.96)',
           };
 
-    case 'stone': // Research · Ω⁻ Omega
+    case 'stone': // Research · Ω⁻ Omega (Soft Cool Slate)
       return isDark
         ? {
-            fill: '#232529',
-            fillHover: '#2C2F34',
-            stroke: 'rgba(232, 234, 237, 0.34)',
-            completedFill: '#2B2D31',
-            completedStroke: 'rgba(189, 193, 198, 0.18)',
+            fill: '#D8DCE2',
+            fillHover: '#E3E6EB',
+            stroke: 'rgba(154, 160, 166, 0.55)',
+            completedFill: '#ADB3BC',
+            completedStroke: 'rgba(189, 193, 198, 0.32)',
             accent: '#9AA0A6',
-            text: '#FFFFFF',
-            mutedText: '#BDC1C6',
-            crackDark: 'rgba(0, 0, 0, 0.8)',
-            crackLight: 'rgba(255, 255, 255, 0.2)',
-            shadow: 'rgba(0, 0, 0, 0.5)',
-            plateBg: 'rgba(35, 37, 41, 0.95)',
+            text: '#1F242B',
+            mutedText: '#49525E',
+            shadow: 'rgba(0, 0, 0, 0.42)',
+            plateBg: 'rgba(216, 220, 226, 0.96)',
           }
         : {
-            fill: '#26292E',
-            fillHover: '#30343B',
-            stroke: 'rgba(16, 18, 22, 0.5)',
-            completedFill: '#E2E4E8',
-            completedStroke: 'rgba(95, 99, 104, 0.22)',
+            fill: '#E5E7EB',
+            fillHover: '#D9DDE3',
+            stroke: '#B5BDC8',
+            completedFill: '#F3F4F6',
+            completedStroke: 'rgba(181, 189, 200, 0.52)',
             accent: '#5F6368',
-            text: '#FFFFFF',
-            mutedText: '#DADCE0',
-            crackDark: 'rgba(4, 5, 7, 0.72)',
-            crackLight: 'rgba(255, 255, 255, 0.24)',
-            shadow: 'rgba(32, 33, 36, 0.24)',
-            plateBg: 'rgba(38, 41, 46, 0.95)',
+            text: '#1F242B',
+            mutedText: '#4B5563',
+            shadow: 'rgba(32, 33, 36, 0.1)',
+            plateBg: 'rgba(229, 231, 235, 0.96)',
           };
   }
 }
@@ -252,41 +225,6 @@ function tracePolygonPath(ctx: CanvasRenderingContext2D, vertices: Vector2[]) {
   ctx.closePath();
 }
 
-function drawRealisticCracks(
-  ctx: CanvasRenderingContext2D,
-  seed: number,
-  damageLevel: number,
-  width: number,
-  height: number,
-  palette: MaterialPalette,
-  subtle = false,
-) {
-  const cracks = generateCrackPaths(seed, damageLevel, width, height);
-  if (cracks.length === 0) return;
-
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'miter';
-
-  if (!subtle) {
-    for (const seg of cracks) {
-      ctx.strokeStyle = palette.crackLight;
-      ctx.lineWidth = Math.max(0.5, seg.width * 0.85);
-      ctx.beginPath();
-      ctx.moveTo(seg.x1 + 0.7, seg.y1 + 0.7);
-      ctx.lineTo(seg.x2 + 0.7, seg.y2 + 0.7);
-      ctx.stroke();
-    }
-  }
-
-  for (const seg of cracks) {
-    ctx.strokeStyle = subtle ? palette.completedStroke : palette.crackDark;
-    ctx.lineWidth = subtle ? Math.max(0.45, seg.width * 0.65) : seg.width;
-    ctx.beginPath();
-    ctx.moveTo(seg.x1, seg.y1);
-    ctx.lineTo(seg.x2, seg.y2);
-    ctx.stroke();
-  }
-}
 
 function truncateText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string {
   if (maxWidth <= 20) return '';
@@ -347,20 +285,11 @@ export function renderPhysicsScene(
       if (!meta) continue;
 
       ctx.save();
-      ctx.globalAlpha = isHoveredGroup ? 0.78 : 0.48;
+      ctx.globalAlpha = isHoveredGroup ? 0.8 : isDark ? 0.38 : 0.6;
 
       tracePolygonPath(ctx, body.vertices);
       ctx.fillStyle = palette.completedFill;
       ctx.fill();
-
-      // Delicate low-contrast fissure lines inside completed fragments
-      ctx.save();
-      tracePolygonPath(ctx, body.vertices);
-      ctx.clip();
-      ctx.translate(body.position.x, body.position.y);
-      ctx.rotate(body.angle);
-      drawRealisticCracks(ctx, meta.seed, 0.25, meta.width, meta.height, palette, true);
-      ctx.restore();
 
       tracePolygonPath(ctx, body.vertices);
       ctx.strokeStyle = isHoveredGroup ? '#1A73E8' : palette.completedStroke;
@@ -436,19 +365,9 @@ export function renderPhysicsScene(
         ctx.shadowBlur = 0;
         ctx.shadowOffsetY = 0;
 
-        if (meta.damageLevel >= 0.08) {
-          ctx.save();
-          tracePolygonPath(ctx, body.vertices);
-          ctx.clip();
-          ctx.translate(body.position.x, body.position.y);
-          ctx.rotate(body.angle);
-          drawRealisticCracks(ctx, meta.seed, meta.damageLevel, meta.width, meta.height, palette);
-          ctx.restore();
-        }
-
         tracePolygonPath(ctx, body.vertices);
         if (isSelectedCluster) {
-          ctx.strokeStyle = '#8AB4F8';
+          ctx.strokeStyle = isDark ? '#8AB4F8' : '#1A73E8';
           ctx.lineWidth = 2;
         } else {
           ctx.strokeStyle = palette.stroke;
@@ -469,17 +388,9 @@ export function renderPhysicsScene(
         ctx.shadowBlur = 0;
         ctx.shadowOffsetY = 0;
 
-        if (meta.damageLevel >= 0.08) {
-          ctx.save();
-          drawRoundedRect(ctx, -hw, -hh, meta.width, meta.height, meta.cornerRadius);
-          ctx.clip();
-          drawRealisticCracks(ctx, meta.seed, meta.damageLevel, meta.width, meta.height, palette);
-          ctx.restore();
-        }
-
         drawRoundedRect(ctx, -hw, -hh, meta.width, meta.height, meta.cornerRadius);
         if (isSelectedCluster) {
-          ctx.strokeStyle = '#8AB4F8';
+          ctx.strokeStyle = isDark ? '#8AB4F8' : '#1A73E8';
           ctx.lineWidth = 2;
         } else {
           ctx.strokeStyle = palette.stroke;
